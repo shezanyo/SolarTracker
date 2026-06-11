@@ -148,7 +148,7 @@ void loop()
         // Populate the common packet network header
         telemetryPacket.header.sourceID       = network.getLocalNodeID();
         telemetryPacket.header.packetType     = PACKET_TELEMETRY;
-        telemetryPacket.header.sequenceNumber = localNodeSequenceNum++;
+        telemetryPacket.header.sequenceNumber = ++localNodeSequenceNum;
 
         // Populate the telemetry data space inside the active union configuration
         telemetryPacket.payload.telemetry.busVoltage  = sensors.busVoltage;

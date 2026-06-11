@@ -143,13 +143,14 @@ def hardware_serial_worker(hub: WSNIntelligenceHub):
     """Monitors, reads telemetry from, and writes structured commands to the physical central gateway."""
     while True:
         ports = serial.tools.list_ports.comports()
+        target_port = None
         for p in ports:
-         print(
-         f"PORT={p.device} "
-         f"VID={p.vid} "
-         f"PID={p.pid}"
-         )
-        target_port = next((p.device for p in ports if p.vid == ESP32S3_VID and p.pid == ESP32S3_PID), None)
+            print(f"PORT={p.device} VID={hex(p.vid) if p.vid else None} PID={hex(p.pid) if p.pid else None}")
+            if (p.vid == 0x303A and p.pid in [0x1001, 0x1002]) or \
+               (p.vid == 0x10C4 and p.pid == 0xEA60) or \
+               (p.vid == 0x1A86 and p.pid in [0x7523, 0x5523, 0x55D4]):
+                target_port = p.device
+                break
 
         if target_port:
             print(f"[HARDWARE] Node discovered on {target_port}. Attaching serial link...")

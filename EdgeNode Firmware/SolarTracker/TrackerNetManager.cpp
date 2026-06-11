@@ -18,7 +18,7 @@ bool TrackerNetManager::begin()
 {
     WiFi.mode(WIFI_STA);
 
-    WiFi.disconnect(true, true);
+    WiFi.disconnect(false, true);
 
     delay(100);
 
@@ -228,6 +228,13 @@ bool TrackerNetManager::isDuplicatePacket(
         sequence <=
         lastSequenceSeen[source])
     {
+        // Accept the packet if it's sequence 0 or 1 (indicates a reboot/reconnect),
+        // or if it's much lower than last seen (indicates a reset/reboot)
+        if (sequence == 0 || sequence == 1 || lastSequenceSeen[source] - sequence > 100)
+        {
+            lastSequenceSeen[source] = sequence;
+            return false;
+        }
         return true;
     }
 

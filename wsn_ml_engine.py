@@ -15,7 +15,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 
 # --- CONFIGURATION ---
-BAUD_RATE = 921600
+BAUD_RATE = 115200
 ESP32S3_VID = 0x303A
 ESP32S3_PID = 0x1001
 DATA_FILE = "wsn_telemetry_history.csv"
@@ -84,7 +84,13 @@ def serial_worker(hub):
     """Background hardware listener."""
     while True:
         ports = serial.tools.list_ports.comports()
-        port = next((p.device for p in ports if p.vid == ESP32S3_VID and p.pid == ESP32S3_PID), None)
+        port = None
+        for p in ports:
+            if (p.vid == 0x303A and p.pid in [0x1001, 0x1002]) or \
+               (p.vid == 0x10C4 and p.pid == 0xEA60) or \
+               (p.vid == 0x1A86 and p.pid in [0x7523, 0x5523, 0x55D4]):
+                port = p.device
+                break
         
         if port:
             try:

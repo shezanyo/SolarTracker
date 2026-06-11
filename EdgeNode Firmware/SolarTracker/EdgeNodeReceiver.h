@@ -42,6 +42,14 @@ namespace MLReceiver {
                                 ManagedServo& tiltServo, TrackerController& tracker,
                                 TrackerNetManager& network, SensorManager& sensors) {
 
+        // Pull latest ML override commands from the network manager
+        if (network.hasPendingMLOverride) {
+            network.hasPendingMLOverride = false;
+            mlControlledMode = network.latestMLOverride.structuralMode;
+            mlBiasPan        = network.latestMLOverride.appliedBiasPan;
+            mlBiasTilt       = network.latestMLOverride.appliedBiasTilt;
+        }
+
         // ---------------------------------------------------------------------
         // PRIORITY 1: CRITICAL SYSTEM FAULTS & MECHANICAL SAFE-LOCK OVERRIDES
         // ---------------------------------------------------------------------

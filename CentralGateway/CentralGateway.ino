@@ -7,8 +7,12 @@
 #include "NetworkProtocol.h"
 #include "GatewayDisplay.h"
 
-#define I2C_SDA_PIN 9
-#define I2C_SCL_PIN 8
+#if !defined(ARDUINO_USB_CDC_ON_BOOT) || ARDUINO_USB_CDC_ON_BOOT == 0
+#define Serial USBSerial
+#endif
+
+#define I2C_SDA_PIN 6
+#define I2C_SCL_PIN 7
 
 #define WSN_COMM_CHANNEL 1
 #define NODE_TIMEOUT_MS 60000
@@ -66,7 +70,7 @@ static bool initializeEspNow()
 {
     WiFi.mode(WIFI_STA);
 
-    WiFi.disconnect(true, true);
+    WiFi.disconnect(false, true);
 
     delay(100);
 
@@ -335,16 +339,21 @@ void OnDataRecv(
         return;
     }
 
-    if (packet.header.sequenceNumber <= lastSequenceSeen[source])
-{
-    Serial.printf(
-        "DROP_SEQ Node=%u Seq=%lu Last=%lu\n",
-        source,
-        packet.header.sequenceNumber,
-        lastSequenceSeen[source]
-    );
-    return;
-}
+    bool isReboot = (packet.header.sequenceNumber == 0) || 
+                    (lastSequenceSeen[source] - packet.header.sequenceNumber > 100) ||
+                    (millis() - lastSeenMatrix[source] > 10000);
+
+    if (packet.header.sequenceNumber <= lastSequenceSeen[source] && !isReboot)
+    {
+        Serial.printf(
+            "DROP_SEQ Node=%u Seq=%lu Last=%lu\n",
+            source,
+            packet.header.sequenceNumber,
+            lastSequenceSeen[source]
+        );
+        packetsDropped++;
+        return;
+    }
 
     lastSequenceSeen[source] =
         packet.header.sequenceNumber;
